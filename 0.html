@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Real-Time Deforestation Detection</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#e8f5e9;
+text-align:center;
+}
+
+header{
+background:#1b5e20;
+color:white;
+padding:15px;
+}
+
+.login-box{
+background:white;
+width:300px;
+margin:120px auto;
+padding:30px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+}
+
+input,select{
+padding:8px;
+margin:10px;
+}
+
+button{
+background:#2e7d32;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:6px;
+cursor:pointer;
+}
+
+#dashboard{
+display:none;
+}
+
+.preview img{
+width:300px;
+margin-top:20px;
+border-radius:6px;
+}
+
+.result{
+font-size:20px;
+margin-top:20px;
+font-weight:bold;
+}
+
+.stats{
+display:flex;
+justify-content:center;
+gap:25px;
+margin-top:40px;
+flex-wrap:wrap;
+}
+
+.stat{
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+width:200px;
+}
+
+</style>
+
+<script>
+
+function login(){
+
+var username=document.getElementById("username").value;
+var password=document.getElementById("password").value;
+
+if(username=="admin" && password=="1234")
+{
+document.getElementById("login").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}
+else
+{
+alert("Invalid Username or Password");
+}
+
+}
+
+function previewImage(){
+
+var file=document.getElementById("image").files[0];
+var preview=document.getElementById("preview");
+
+preview.innerHTML="";
+
+if(file){
+var img=document.createElement("img");
+img.src=URL.createObjectURL(file);
+preview.appendChild(img);
+}
+
+}
+
+function analyze(){
+
+var file=document.getElementById("image").files[0];
+
+if(!file){
+alert("Please upload satellite image");
+return;
+}
+
+var hour=document.getElementById("hour").value;
+
+/* simulated analysis */
+
+var totalForest = 12000 + Math.floor(Math.random()*2000);
+var forestLoss = Math.floor(Math.random()*500);
+var alerts = Math.floor(Math.random()*100);
+
+/* update dashboard */
+
+document.getElementById("forestArea").innerText = totalForest;
+document.getElementById("forestLoss").innerText = forestLoss;
+document.getElementById("alerts").innerText = alerts;
+
+document.getElementById("result").innerHTML =
+"🌳 Forest Analysis Completed <br>" +
+"🕒 Monitoring Hour: "+hour+"<br>" +
+"⚠ Possible Deforestation Area: "+forestLoss+" hectares";
+
+/* ALERT CONDITION */
+
+if(forestLoss > 250){
+alert("🚨 High Deforestation Detected! Authorities should be alerted.");
+}
+else{
+alert("🌳 Forest condition normal.");
+}
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+<header>
+<h1>🌳 Real-Time Deforestation Detection</h1>
+<p>Environment & Sustainability Monitoring System</p>
+</header>
+
+<!-- LOGIN -->
+
+<div id="login">
+
+<div class="login-box">
+
+<h2>Login</h2>
+
+<input type="text" id="username" placeholder="Username"><br>
+
+<input type="password" id="password" placeholder="Password"><br>
+
+<button onclick="login()">Login</button>
+
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard">
+
+<h2>Forest Monitoring Dashboard</h2>
+
+<label>Select Monitoring Hour</label><br>
+
+<input type="time" id="hour">
+
+<br><br>
+
+<label>Upload Satellite Image</label><br>
+
+<input type="file" id="image" accept="image/*" onchange="previewImage()">
+
+<br><br>
+
+<button onclick="analyze()">Analyze Image</button>
+
+<div class="preview" id="preview"></div>
+
+<div class="result" id="result"></div>
+
+<div class="stats">
+
+<div class="stat">
+<h2 id="forestArea">12500</h2>
+<p>Total Forest Area</p>
+</div>
+
+<div class="stat">
+<h2 id="forestLoss">320</h2>
+<p>Forest Loss</p>
+</div>
+
+<div class="stat">
+<h2 id="alerts">45</h2>
+<p>Alerts Generated</p>
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
