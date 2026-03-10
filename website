@@ -1,0 +1,46 @@
+// Define Area of Interest (example coordinates)
+var aoi = ee.Geometry.Point([78.1198, 9.9252]);  // Example location (Tamil Nadu)
+
+// Center map
+Map.centerObject(aoi, 10);
+
+// Load Sentinel-2 Satellite Image
+var image = ee.ImageCollection("COPERNICUS/S2_SR")
+.filterBounds(aoi)
+.filterDate('2023-01-01', '2023-12-31')
+.filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE',10))
+.median();
+
+// NDVI calculation (vegetation index)
+var ndvi = image.normalizedDifference(['B8', 'B4']).rename('NDVI');
+
+// NDVI visualization
+var ndviVis = {
+  min: 0,
+  max: 1,
+  palette: ['white','yellow','green']
+};
+
+// Display NDVI
+Map.addLayer(ndvi, ndviVis, 'Vegetation NDVI');
+
+// Forest threshold
+var forest = ndvi.gt(0.5);
+
+// Show forest areas
+Map.addLayer(forest.updateMask(forest), {palette:'green'}, 'Forest Area');
+
+// Detect deforestation (low vegetation)
+var deforestation = ndvi.lt(0.3);
+
+Map.addLayer(deforestation.updateMask(deforestation), {palette:'red'}, 'Possible Deforestation');
+
+// Calculate forest area
+var forestArea = forest.multiply(ee.Image.pixelArea()).reduceRegion({
+  reducer: ee.Reducer.sum(),
+  geometry: aoi.buffer(5000),
+  scale: 30,
+  maxPixels: 1e9
+});
+
+print("Forest Area (sq meters):", forestArea);
